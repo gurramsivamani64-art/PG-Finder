@@ -10,6 +10,7 @@ app.use("/uploads", express.static(require("path").join(__dirname, "uploads")));
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/listings", require("./routes/listings"));
 app.use("/api/upload", require("./routes/upload"));
+app.use("/api/reviews", require("./routes/reviews"));
 
 mongoose
   .connect(process.env.MONGO_URI)
