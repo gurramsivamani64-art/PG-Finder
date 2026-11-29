@@ -4,6 +4,7 @@ import Listings from "./pages/Listings";
 import ListingDetail from "./pages/ListingDetail";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import OwnerDashboard from "./pages/OwnerDashboard";
 
 export default function App() {
   const { user, logout } = useAuth();
@@ -16,6 +17,7 @@ export default function App() {
         </Link>
         {user ? (
           <>
+            {user.role === "owner" && <Link to="/dashboard">My PGs</Link>}
             <span>
               Hi, {user.name} ({user.role})
             </span>
@@ -31,6 +33,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Listings />} />
         <Route path="/listing/:id" element={<ListingDetail />} />
+        <Route path="/dashboard" element={<OwnerDashboard />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
       </Routes>

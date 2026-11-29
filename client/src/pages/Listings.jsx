@@ -56,6 +56,9 @@ export default function Listings() {
       {listings.length === 0 && <p>No PGs found.</p>}
       {listings.map((l) => (
         <div className="card" key={l._id}>
+            {l.images?.[0] && (
+  <img src={l.images[0]} alt="" style={{ width: "100%", maxHeight: 200, objectFit: "cover", borderRadius: 6 }} />
+)}
           <h3>
             <Link to={`/listing/${l._id}`}>{l.title}</Link>
           </h3>

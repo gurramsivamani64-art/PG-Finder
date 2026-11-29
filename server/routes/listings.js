@@ -33,7 +33,15 @@ router.get("/", async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 });
-
+// READ my own listings: owners only
+router.get("/mine/list", protect, restrictTo("owner"), async (req, res) => {
+  try {
+    const listings = await Listing.find({ owner: req.user.id }).sort({ createdAt: -1 });
+    res.json(listings);
+  } catch (err) {
+    res.status(500).json({ message: "Server error" });
+  }
+});
 // READ ONE: public
 router.get("/:id", async (req, res) => {
   try {
