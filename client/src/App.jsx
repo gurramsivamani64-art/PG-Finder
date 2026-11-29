@@ -1,27 +1,39 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
-
-const API = "http://localhost:5000/api";
+import { Routes, Route, Link } from "react-router-dom";
+import { useAuth } from "./AuthContext";
+import Listings from "./pages/Listings";
+import ListingDetail from "./pages/ListingDetail";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
 
 export default function App() {
-  const [listings, setListings] = useState([]);
-
-  useEffect(() => {
-    axios.get(`${API}/listings`).then((res) => setListings(res.data));
-  }, []);
+  const { user, logout } = useAuth();
 
   return (
-    <div style={{ maxWidth: 800, margin: "0 auto", padding: 20 }}>
-      <h1>PG Finder</h1>
-      {listings.map((l) => (
-        <div key={l._id} style={{ border: "1px solid #ccc", borderRadius: 8, padding: 12, marginBottom: 12 }}>
-          <h3>{l.title}</h3>
-          <p>
-            ₹{l.rent}/month · {l.area} · {l.genderType}
-            {l.foodIncluded ? " · Food included" : ""}
-          </p>
-        </div>
-      ))}
-    </div>
+    <>
+      <nav>
+        <Link to="/" className="brand">
+          PG Finder
+        </Link>
+        {user ? (
+          <>
+            <span>
+              Hi, {user.name} ({user.role})
+            </span>
+            <button onClick={logout}>Logout</button>
+          </>
+        ) : (
+          <>
+            <Link to="/login">Login</Link>
+            <Link to="/signup">Sign up</Link>
+          </>
+        )}
+      </nav>
+      <Routes>
+        <Route path="/" element={<Listings />} />
+        <Route path="/listing/:id" element={<ListingDetail />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+      </Routes>
+    </>
   );
 }
