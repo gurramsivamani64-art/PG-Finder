@@ -16,7 +16,7 @@ router.post("/", protect, restrictTo("owner"), async (req, res) => {
 router.get("/", async (req, res) => {
   try {
     const { area, minRent, maxRent, genderType, food } = req.query;
-    const filter = {};
+   const filter = { approved: true };
     if (area) filter.area = new RegExp(area, "i");
     if (genderType) filter.genderType = genderType;
     if (food === "true") filter.foodIncluded = true;

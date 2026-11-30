@@ -64,7 +64,7 @@ export default function OwnerDashboard() {
       setForm(emptyForm);
       setFiles([]);
       e.target.reset();
-      setMessage("Listing added!");
+      setMessage("Listing added! It will appear publicly after admin approval.");
       loadMine();
     } catch (err) {
       setMessage(err.response?.data?.message || "Could not add listing");
@@ -126,7 +126,10 @@ export default function OwnerDashboard() {
               <img src={l.images[0]} alt="" style={{ height: 70, borderRadius: 6 }} />
             )}
             <div style={{ flex: 1 }}>
-              <strong>{l.title}</strong>
+              <strong>{l.title}</strong>{" "}
+<small style={{ color: l.approved ? "green" : "orange" }}>
+  {l.approved ? "Live" : "Waiting for approval"}
+</small>
               <div>₹{l.rent}/month · {l.area} · {l.genderType}</div>
             </div>
             <button onClick={() => remove(l._id)} style={{ background: "#c00" }}>

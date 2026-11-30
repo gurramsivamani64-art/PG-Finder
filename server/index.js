@@ -11,6 +11,7 @@ app.use("/api/auth", require("./routes/auth"));
 app.use("/api/listings", require("./routes/listings"));
 app.use("/api/upload", require("./routes/upload"));
 app.use("/api/reviews", require("./routes/reviews"));
+app.use("/api/admin", require("./routes/admin"));
 
 mongoose
   .connect(process.env.MONGO_URI)
