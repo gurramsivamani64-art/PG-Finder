@@ -9,6 +9,8 @@ const emptyForm = {
   rent: "",
   area: "",
   address: "",
+  lat: "",
+  lng: "",
   genderType: "any",
   foodIncluded: false,
   amenities: "",
@@ -52,6 +54,7 @@ export default function OwnerDashboard() {
         rent: Number(form.rent),
         area: form.area,
         address: form.address,
+                location: form.lat && form.lng ? { lat: Number(form.lat), lng: Number(form.lng) } : undefined,
         genderType: form.genderType,
         foodIncluded: form.foodIncluded,
         amenities: form.amenities
@@ -93,6 +96,8 @@ export default function OwnerDashboard() {
         <input type="number" placeholder="Monthly rent (₹)" value={form.rent} onChange={set("rent")} required />
         <input placeholder="Area (e.g. Benz Circle)" value={form.area} onChange={set("area")} required />
         <input placeholder="Full address" value={form.address} onChange={set("address")} />
+                <input type="number" step="any" placeholder="Latitude (e.g. 16.4985)" value={form.lat} onChange={set("lat")} />
+        <input type="number" step="any" placeholder="Longitude (e.g. 80.6558)" value={form.lng} onChange={set("lng")} />
         <select value={form.genderType} onChange={set("genderType")}>
           <option value="any">Any</option>
           <option value="boys">Boys</option>

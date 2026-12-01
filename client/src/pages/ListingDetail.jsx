@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import api from "../api";
 import { useAuth } from "../AuthContext";
+import ListingMap from "../components/ListingMap";
 
 export default function ListingDetail() {
   const { id } = useParams();
@@ -10,7 +11,7 @@ export default function ListingDetail() {
   const [reviewData, setReviewData] = useState({ count: 0, average: 0, reviews: [] });
   const [form, setForm] = useState({ rating: 5, comment: "" });
   const [message, setMessage] = useState("");
-    const [proofFile, setProofFile] = useState(null);
+  const [proofFile, setProofFile] = useState(null);
 
   const loadReviews = () =>
     api.get(`/reviews/${id}`).then((res) => setReviewData(res.data));
@@ -20,11 +21,10 @@ export default function ListingDetail() {
     loadReviews();
   }, [id]);
 
-   const submitReview = async (e) => {
+  const submitReview = async (e) => {
     e.preventDefault();
     setMessage("");
     try {
-      // 1. Upload the proof photo first (if the tenant chose one)
       let proof = "";
       if (proofFile) {
         const data = new FormData();
@@ -33,7 +33,6 @@ export default function ListingDetail() {
         proof = up.data.url;
       }
 
-      // 2. Post the review with the proof link
       await api.post(`/reviews/${id}`, {
         rating: Number(form.rating),
         comment: form.comment,
@@ -52,6 +51,8 @@ export default function ListingDetail() {
 
   if (!listing) return <div className="container">Loading...</div>;
 
+  const hasLocation = listing.location?.lat && listing.location?.lng;
+
   return (
     <div className="container">
       <h2>{listing.title}</h2>
@@ -59,11 +60,20 @@ export default function ListingDetail() {
         ₹{listing.rent}/month · {listing.area} · {listing.genderType}
         {listing.foodIncluded ? " · Food included" : ""}
       </p>
+      {listing.address && <p>Address: {listing.address}</p>}
       {listing.description && <p>{listing.description}</p>}
       {listing.amenities?.length > 0 && (
         <p>Amenities: {listing.amenities.join(", ")}</p>
       )}
       <p>Listed by {listing.owner?.name}</p>
+
+      {hasLocation && (
+        <ListingMap
+          lat={listing.location.lat}
+          lng={listing.location.lng}
+          title={listing.title}
+        />
+      )}
 
       {listing.images?.length > 0 && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
@@ -115,7 +125,7 @@ export default function ListingDetail() {
             value={form.comment}
             onChange={(e) => setForm({ ...form, comment: e.target.value })}
           />
-                    <label>
+          <label>
             Proof of stay (optional, e.g. rent receipt photo):{" "}
             <input
               type="file"
