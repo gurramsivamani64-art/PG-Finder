@@ -32,5 +32,11 @@ router.post("/", protect, restrictTo("owner"), upload.array("images", 5), (req, 
   const base = `${req.protocol}://${req.get("host")}`;
   res.json({ urls: req.files.map((f) => `${base}/uploads/${f.filename}`) });
 });
+// Tenants upload one proof photo (e.g. a rent receipt) for a review
+router.post("/proof", protect, restrictTo("tenant"), upload.single("proof"), (req, res) => {
+  if (!req.file) return res.status(400).json({ message: "No image uploaded" });
 
+  const base = `${req.protocol}://${req.get("host")}`;
+  res.json({ url: `${base}/uploads/${req.file.filename}` });
+});
 module.exports = router;

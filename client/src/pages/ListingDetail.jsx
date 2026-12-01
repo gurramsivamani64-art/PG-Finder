@@ -10,6 +10,7 @@ export default function ListingDetail() {
   const [reviewData, setReviewData] = useState({ count: 0, average: 0, reviews: [] });
   const [form, setForm] = useState({ rating: 5, comment: "" });
   const [message, setMessage] = useState("");
+    const [proofFile, setProofFile] = useState(null);
 
   const loadReviews = () =>
     api.get(`/reviews/${id}`).then((res) => setReviewData(res.data));
@@ -19,16 +20,30 @@ export default function ListingDetail() {
     loadReviews();
   }, [id]);
 
-  const submitReview = async (e) => {
+   const submitReview = async (e) => {
     e.preventDefault();
     setMessage("");
     try {
+      // 1. Upload the proof photo first (if the tenant chose one)
+      let proof = "";
+      if (proofFile) {
+        const data = new FormData();
+        data.append("proof", proofFile);
+        const up = await api.post("/upload/proof", data);
+        proof = up.data.url;
+      }
+
+      // 2. Post the review with the proof link
       await api.post(`/reviews/${id}`, {
         rating: Number(form.rating),
         comment: form.comment,
+        proof,
       });
+
+      e.target.reset();
+      setProofFile(null);
       setForm({ rating: 5, comment: "" });
-      setMessage("Review submitted!");
+      setMessage("Review submitted! It shows as 'Verified Tenant' after an admin checks your proof.");
       loadReviews();
     } catch (err) {
       setMessage(err.response?.data?.message || "Could not submit review");
@@ -100,6 +115,14 @@ export default function ListingDetail() {
             value={form.comment}
             onChange={(e) => setForm({ ...form, comment: e.target.value })}
           />
+                    <label>
+            Proof of stay (optional, e.g. rent receipt photo):{" "}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setProofFile(e.target.files[0] || null)}
+            />
+          </label>
           <button type="submit">Submit review</button>
           {message && <div>{message}</div>}
         </form>
