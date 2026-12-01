@@ -56,16 +56,40 @@ export default function ListingDetail() {
   return (
     <div className="container">
       <h2>{listing.title}</h2>
-      <p>
-        ₹{listing.rent}/month · {listing.area} · {listing.genderType}
-        {listing.foodIncluded ? " · Food included" : ""}
+      <div className="price" style={{ fontSize: 24 }}>
+        ₹{listing.rent} <small>/ month</small>
+      </div>
+      <p className="area">
+        📍 {listing.area}
+        {listing.address ? ` · ${listing.address}` : ""}
       </p>
-      {listing.address && <p>Address: {listing.address}</p>}
+
+      <div className="badges" style={{ marginBottom: 12 }}>
+        <span className={`badge ${listing.genderType === "girls" ? "pink" : ""}`}>
+          {listing.genderType === "any"
+            ? "Boys & Girls"
+            : listing.genderType === "boys"
+            ? "Boys"
+            : "Girls"}
+        </span>
+        {listing.foodIncluded && <span className="badge green">Food included</span>}
+        {listing.amenities?.map((a) => (
+          <span className="badge" key={a}>
+            {a}
+          </span>
+        ))}
+      </div>
+
       {listing.description && <p>{listing.description}</p>}
-      {listing.amenities?.length > 0 && (
-        <p>Amenities: {listing.amenities.join(", ")}</p>
+      <p className="area">Listed by {listing.owner?.name}</p>
+
+      {listing.images?.length > 0 && (
+        <div className="gallery">
+          {listing.images.map((src) => (
+            <img key={src} src={src} alt="PG" />
+          ))}
+        </div>
       )}
-      <p>Listed by {listing.owner?.name}</p>
 
       {hasLocation && (
         <ListingMap
@@ -73,14 +97,6 @@ export default function ListingDetail() {
           lng={listing.location.lng}
           title={listing.title}
         />
-      )}
-
-      {listing.images?.length > 0 && (
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
-          {listing.images.map((src) => (
-            <img key={src} src={src} alt="PG" style={{ height: 160, borderRadius: 8 }} />
-          ))}
-        </div>
       )}
 
       <h3>
@@ -95,7 +111,10 @@ export default function ListingDetail() {
             {"★".repeat(r.rating)}
             {"☆".repeat(5 - r.rating)}
           </strong>{" "}
-          <span style={{ color: r.label === "Verified Tenant" ? "green" : "#666" }}>
+          <span
+            className={`badge ${r.label === "Verified Tenant" ? "green" : ""}`}
+            style={{ marginLeft: 6 }}
+          >
             {r.label === "Verified Tenant" ? "✔ Verified Tenant" : "Tenant"}
           </span>
           <p>{r.comment}</p>
@@ -106,7 +125,7 @@ export default function ListingDetail() {
         <form
           className="card"
           onSubmit={submitReview}
-          style={{ display: "flex", flexDirection: "column", gap: 8 }}
+          style={{ display: "flex", flexDirection: "column", gap: 10 }}
         >
           <h4>Write a review (posted anonymously)</h4>
           <select

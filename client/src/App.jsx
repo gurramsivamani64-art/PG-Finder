@@ -13,16 +13,12 @@ export default function App() {
   return (
     <>
       <nav>
-        <Link to="/" className="brand">
-          PG Finder
-        </Link>
+        <Link to="/" className="brand">🏠 PG Finder</Link>
         {user ? (
           <>
             {user.role === "owner" && <Link to="/dashboard">My PGs</Link>}
             {user.role === "admin" && <Link to="/admin">Admin</Link>}
-            <span>
-              Hi, {user.name} ({user.role})
-            </span>
+            <span className="user-chip">{user.name} · {user.role}</span>
             <button onClick={logout}>Logout</button>
           </>
         ) : (
@@ -40,6 +36,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
       </Routes>
+      <footer>Built with React, Node.js, Express and MongoDB</footer>
     </>
   );
 }
