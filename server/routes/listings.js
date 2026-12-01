@@ -5,6 +5,9 @@ const { protect, restrictTo } = require("../middleware/auth");
 // CREATE: owners only
 router.post("/", protect, restrictTo("owner"), async (req, res) => {
   try {
+        const loc = req.body.location;
+    if (loc && (Math.abs(loc.lat) > 90 || Math.abs(loc.lng) > 180))
+      return res.status(400).json({ message: "Invalid latitude or longitude" });
     const listing = await Listing.create({ ...req.body, owner: req.user.id });
     res.status(201).json(listing);
   } catch (err) {
